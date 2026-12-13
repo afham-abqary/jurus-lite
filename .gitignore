@@ -43,3 +43,7 @@ HANDOFF_PROMPT.md
 
 # Claude local settings
 .claude/settings.local.json
+
+# Markdown notes stay local; only the README is published
+*.md
+!README.md
