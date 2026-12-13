@@ -1,0 +1,13 @@
+# Dependabot: opens a pull request each week when a newer version exists
+version: 2
+updates:
+  - package-ecosystem: "terraform"
+    directory: "/bootstrap"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+# End of section
