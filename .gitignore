@@ -1,0 +1,45 @@
+# Terraform: state can contain secrets, plans contain resolved values
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+.terraform/
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Variable files may hold real values; commit only *.tfvars.example
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Local secrets and env files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# Go
+/bin/
+*.exe
+*.test
+coverage.out
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Hand-over notes for other assistants (personal, not project docs)
+HANDOFF_PROMPT.md
+
+# Claude local settings
+.claude/settings.local.json
