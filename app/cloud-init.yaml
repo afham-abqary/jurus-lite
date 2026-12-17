@@ -1,0 +1,98 @@
+#cloud-config
+# First boot: swap, Docker, cosign, cloudflared and the deploy script
+package_update: true
+packages: [docker.io, jq, curl, rsyslog]
+
+swap:
+  filename: /swapfile
+  size: 1G
+  maxsize: 1G
+
+write_files:
+  - path: /etc/jurus/app.env
+    permissions: "0640"
+    content: |
+      DB_HOST=${db_host}
+      DB_NAME=jurus
+      DB_USER=id-jurus-app
+      AZURE_CLIENT_ID=${client_id}
+
+  - path: /opt/jurus/fetch-tunnel-token.sh
+    permissions: "0750"
+    content: |
+      #!/bin/bash
+      # Uses the VM key card to read the tunnel token from Key Vault into RAM (/run)
+      set -euo pipefail
+      umask 077
+      mkdir -p /run/jurus
+      access=$(curl -sf --retry 5 -H Metadata:true \
+        "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fvault.azure.net&client_id=${client_id}" | jq -er .access_token)
+      token=$(curl -sf --retry 5 -H "Authorization: Bearer $access" \
+        "https://${vault_name}.vault.azure.net/secrets/tunnel-token?api-version=7.4" | jq -er .value)
+      printf 'TUNNEL_TOKEN=%s\n' "$token" > /run/jurus/tunnel.env
+
+  - path: /etc/systemd/system/cloudflared.service
+    content: |
+      [Unit]
+      Description=Cloudflare Tunnel
+      After=docker.service network-online.target
+      Requires=docker.service
+      Wants=network-online.target
+      StartLimitIntervalSec=0
+
+      [Service]
+      Restart=always
+      RestartSec=30
+      ExecStartPre=/opt/jurus/fetch-tunnel-token.sh
+      ExecStartPre=-/usr/bin/docker rm -f cloudflared
+      ExecStart=/usr/bin/docker run --rm --name cloudflared --network host --read-only --cap-drop ALL --security-opt no-new-privileges --env-file /run/jurus/tunnel.env cloudflare/cloudflared:2026.12.0 tunnel --no-autoupdate run
+      ExecStop=/usr/bin/docker stop cloudflared
+
+      [Install]
+      WantedBy=multi-user.target
+
+  - path: /opt/jurus/deploy.sh
+    permissions: "0750"
+    content: |
+      #!/bin/bash
+      # Usage: deploy.sh ghcr.io/afham-abqary/jurus-lite@sha256:<digest> <team> <aud1,aud2>
+      set -euo pipefail
+      image="$1"; team="$2"; auds="$3"
+      export HOME=/root
+      if [[ ! "$image" =~ ^ghcr\.io/afham-abqary/jurus-lite@sha256:[0-9a-f]{64}$ ]]; then
+        echo "REFUSED: image must be our repo, pinned by digest"; exit 1
+      fi
+      # Signature check: only our deploy workflow on main may sign
+      if ! cosign verify "$image" \
+        --certificate-identity "https://github.com/afham-abqary/jurus-lite/.github/workflows/deploy.yml@refs/heads/main" \
+        --certificate-oidc-issuer "https://token.actions.githubusercontent.com" >/dev/null; then
+        echo "REFUSED: no valid signature for $image"; exit 1
+      fi
+      docker pull -q "$image"
+      previous=$(docker inspect -f '{{.Config.Image}}' jurus-api 2>/dev/null || true)
+      start() {
+        docker rm -f jurus-api >/dev/null 2>&1 || true
+        docker run -d --name jurus-api --restart unless-stopped \
+          --read-only --cap-drop ALL --security-opt no-new-privileges \
+          --user 65532:65532 --memory 200m --pids-limit 100 \
+          --log-driver syslog --log-opt syslog-facility=local0 --log-opt tag=jurus-api \
+          --env-file /etc/jurus/app.env -e ACCESS_TEAM="$team" -e ACCESS_AUDS="$auds" \
+          -p 127.0.0.1:8080:8080 "$1" >/dev/null
+      }
+      healthy() {
+        for _ in $(seq 1 20); do curl -sf http://127.0.0.1:8080/notices >/dev/null && return 0; sleep 2; done
+        return 1
+      }
+      start "$image"
+      if healthy; then echo "DEPLOYED $image"; exit 0; fi
+      docker rm -f jurus-api >/dev/null 2>&1 || true
+      if [[ -n "$previous" ]]; then start "$previous"; echo "ROLLED BACK to $previous"; fi
+      echo "FAILED: new image was not healthy"; exit 1
+
+runcmd:
+  - curl -sSfL -o /usr/local/bin/cosign https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64
+  - echo "318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6  /usr/local/bin/cosign" | sha256sum -c - || rm -f /usr/local/bin/cosign
+  - chmod 0755 /usr/local/bin/cosign
+  - systemctl enable --now docker
+  - systemctl daemon-reload
+  - systemctl enable --now --no-block cloudflared
