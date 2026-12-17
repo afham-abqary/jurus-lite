@@ -1,7 +1,7 @@
 # Shared values
 locals {
   location = "koreacentral"
-  repo     = "afham-abqary/jurus-lite"
+  repo     = "repo:afham-abqary@214814040/jurus-lite@1492719551"
 }
 # End of section
 
@@ -85,6 +85,15 @@ resource "azurerm_federated_identity_credential" "apply" {
   issuer                    = "https://token.actions.githubusercontent.com"
   audience                  = ["api://AzureADTokenExchange"]
   subject                   = "repo:${local.repo}:environment:prod"
+}
+
+# The plan card also works for pushes to main, so the deploy job can show a plan before approval
+resource "azurerm_federated_identity_credential" "plan_main" {
+  name                      = "github-main"
+  user_assigned_identity_id = azurerm_user_assigned_identity.plan.id
+  issuer                    = "https://token.actions.githubusercontent.com"
+  audience                  = ["api://AzureADTokenExchange"]
+  subject                   = "repo:${local.repo}:ref:refs/heads/main"
 }
 # End of section
 
