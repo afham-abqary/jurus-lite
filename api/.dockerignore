@@ -1,0 +1,7 @@
+*_test.go
+*.out
+*.exe
+.env*
+*.md
+Dockerfile
+.dockerignore
