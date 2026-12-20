@@ -2,6 +2,7 @@
 name: plan
 on:
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read
@@ -17,6 +18,8 @@ jobs:
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
       STATE_ACCOUNT: ${{ secrets.TFSTATE_STORAGE_ACCOUNT }}
+      T10_APPLY_ID: ${{ secrets.AZURE_CLIENT_ID_APPLY }}
+      T10_VAULT: kv-jurus-4yqepi
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
