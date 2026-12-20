@@ -1,0 +1,27 @@
+JURUS-lite Phase 0.10 bootstrap: independent read-only verification (az CLI), 2026-12-13
+Subscription and tenant IDs masked as <id>.
+
+terraform apply: "Apply complete! Resources: 16 added, 0 changed, 0 destroyed."
+
+=== Storage account
+Name             SharedKey    Tls     PublicBlobs    OauthDefault
+stjurustf683pxc  False        TLS1_2  False          True
+
+=== Federated credentials (who may use each key card)
+id-jurus-plan   repo:afham-abqary/jurus-lite:pull_request
+id-jurus-apply  repo:afham-abqary/jurus-lite:environment:prod
+
+=== Role assignments (who | role | scope | has condition)
+id-jurus-plan   Reader                                   /subscriptions/<id>/resourceGroups/rg-jurus-lite   False
+id-jurus-plan   Storage Blob Data Reader                 /subscriptions/<id>/resourceGroups/rg-jurus-tfstate/providers/Microsoft.Storage/storageAccounts/stjurustf683pxc/blobServices/default/containers/tfstate   False
+id-jurus-apply  Contributor                              /subscriptions/<id>/resourceGroups/rg-jurus-lite   False
+id-jurus-apply  Role Based Access Control Administrator  /subscriptions/<id>/resourceGroups/rg-jurus-lite   True
+id-jurus-apply  Storage Blob Data Contributor            /subscriptions/<id>/resourceGroups/rg-jurus-tfstate/providers/Microsoft.Storage/storageAccounts/stjurustf683pxc/blobServices/default/containers/tfstate   False
+owner (User)    Storage Blob Data Contributor            /subscriptions/<id>/resourceGroups/rg-jurus-tfstate/providers/Microsoft.Storage/storageAccounts/stjurustf683pxc
+
+Result: matches the design. Neither CI identity has any role on the `bootstrap` container.
+
+Commands used:
+az storage account show -n stjurustf683pxc -g rg-jurus-tfstate --query "{...allowSharedKeyAccess, minimumTlsVersion, allowBlobPublicAccess, defaultToOAuthAuthentication}"
+az identity federated-credential list --identity-name <id-jurus-plan|id-jurus-apply> -g rg-jurus-tfstate
+az role assignment list --assignee <principalId> --all

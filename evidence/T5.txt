@@ -1,0 +1,12 @@
+Enable succeeded: 
+[stdout]
+container=jurus-api
+user=65532:65532 readonly=true capdrop=[ALL]
+--- try to write a file:
+Error response from daemon: container rootfs is marked read-only
+--- try to open a shell:
+OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+
+
+[stderr]
+

@@ -1,0 +1,7 @@
+secrets	fail	6s	https://github.com/afham-abqary/jurus-lite/actions/runs/50634970304/job/156242037376	
+api	pass	38s	https://github.com/afham-abqary/jurus-lite/actions/runs/50634970304/job/156242037327	
+image	pass	49s	https://github.com/afham-abqary/jurus-lite/actions/runs/50634970304/job/156242037431	
+terraform	pass	19s	https://github.com/afham-abqary/jurus-lite/actions/runs/50634970304/job/156242037058	
+secrets	Scan the full history for secrets	2026-12-20T14:04:32.7533906Z Finding:     token = "[1;3;mREDACTED[0m
+secrets	Scan the full history for secrets	2026-12-20T14:04:32.7554158Z RuleID:      github-pat
+secrets	Scan the full history for secrets	2026-12-20T14:04:32.7804042Z [90m2:04PM[0m [33mWRN[0m [1mleaks found: 1[0m

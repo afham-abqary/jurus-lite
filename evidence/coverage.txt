@@ -1,0 +1,3 @@
+[36;1mecho "coverage: $pct%"[0m
+ok  	github.com/afham-abqary/jurus-lite/api/internal/api	0.483s	coverage: 97.1% of statements
+coverage: 97.1%

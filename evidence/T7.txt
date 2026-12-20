@@ -1,0 +1,8 @@
+Enable succeeded: 
+[stdout]
+REFUSED: no valid signature for ghcr.io/afham-abqary/jurus-lite@sha256:70adbc5e23cb0e0e100730f47a3a4de32b0bf8ab94f54379b60a800e1df4ebd6
+
+[stderr]
+Error: no signatures found
+error during command execution: no signatures found
+

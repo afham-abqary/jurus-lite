@@ -1,0 +1,3 @@
+T9 alert test, 20 Dec 2026 (UTC)
+Run 1: DB stopped, 5x 500 on /notices. First error 14:26:46, alert fired 14:29:53 (3 min). Email NOT delivered: receiver unverified.
+Run 2 (after verifying): errors ~14:52, alert fired 14:59, email received ~15:00.
