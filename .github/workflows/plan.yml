@@ -1,8 +1,7 @@
 # Plan: shows what a pull request would change in Azure. Uses the read-only key card.
 name: plan
 on:
-  pull_request:
-    paths: ["app/**", ".github/workflows/plan.yml"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -10,8 +9,6 @@ permissions:
 
 jobs:
   plan:
-    # Forks and Dependabot get no key card
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     env:
       ARM_USE_OIDC: "true"
