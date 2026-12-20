@@ -1,7 +1,7 @@
 # Shared values
 locals {
   location = "koreacentral"
-  repo     = "repo:afham-abqary@214814040/jurus-lite@1492719551"
+  repo     = "afham-abqary@214814040/jurus-lite@1492719551"
 }
 # End of section
 
