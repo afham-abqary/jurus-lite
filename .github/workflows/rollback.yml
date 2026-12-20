@@ -1,0 +1,40 @@
+# Rollback: run an older image again. The VM still checks its signature.
+name: rollback
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: "Old image digest, from an earlier deploy summary (sha256:...)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: prod
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04
+    environment: prod
+    steps:
+      - uses: Azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID_APPLY }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Run the old image
+        env:
+          DIGEST: ${{ inputs.digest }}
+          TEAM: ${{ vars.ACCESS_TEAM }}
+          AUDS: ${{ vars.ACCESS_AUDS }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "bad digest"; exit 1; }
+          ref="ghcr.io/afham-abqary/jurus-lite@$DIGEST"
+          out=$(az vm run-command invoke -g rg-jurus-lite -n vm-jurus --command-id RunShellScript \
+            --scripts "/opt/jurus/deploy.sh $ref $TEAM $AUDS" --query 'value[0].message' -o tsv)
+          echo "$out"
+          grep -q "^DEPLOYED $ref" <<< "$out"
