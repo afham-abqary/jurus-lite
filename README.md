@@ -8,7 +8,7 @@ A small clinic appointment and assistance API on Azure that I built to learn clo
 
 ## Architecture
 
-![JURUS-lite architecture](docs/architecture.png)
+![JURUS-lite architecture](docs/architecture.svg)
 
 Region: Korea Central. VM `Standard_B2ts_v2`, PostgreSQL 17 Flexible Server `B2ats_v2`, private networking and Entra-only authentication.
 
