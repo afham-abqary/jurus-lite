@@ -1,0 +1,6 @@
+
+ComputerName                                  RemoteAddress RemotePort TcpTestSucceeded
+------------                                  ------------- ---------- ----------------
+psql-jurus-4yqepi.postgres.database.azure.com                        0            False
+
+DNS: psql-jurus-4yqepi.postgres.database.azure.com : DNS name does not exist.

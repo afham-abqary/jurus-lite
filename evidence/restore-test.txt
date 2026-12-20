@@ -1,0 +1,1 @@
+Restore drill 2026-12-20: RTO 15 min (target 60). Restore point 2026-12-20T15:17:33Z UTC. Data from 13:22 UTC present. Marker booked 15:19:14 UTC, after the restore point, so correctly absent: restore is exact to the chosen time. App ran on the copy (signed deploy OK).

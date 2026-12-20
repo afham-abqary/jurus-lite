@@ -1,0 +1,9 @@
+Enable succeeded: 
+[stdout]
+got a vault pass      (want yes): yes
+read tunnel-token     (want 200): 200
+write a secret        (want 403): 403
+read the VM resource  (want 403): 403
+
+[stderr]
+

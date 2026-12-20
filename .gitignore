@@ -48,8 +48,8 @@ HANDOFF_PROMPT.md
 *.md
 !README.md
 
-# Local evidence; do not publish
-evidence/
-
 # Generated Go coverage report
 api/coverage
+
+# Backup files
+*.bak*

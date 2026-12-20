@@ -1,0 +1,7 @@
+remote: 
+remote: Create a pull request for 't6-fake-secret' on GitHub by visiting:        
+remote:      https://github.com/afham-abqary/jurus-lite/pull/new/t6-fake-secret        
+remote: 
+To https://github.com/afham-abqary/jurus-lite.git
+ * [new branch]      t6-fake-secret -> t6-fake-secret
+branch 't6-fake-secret' set up to track 'origin/t6-fake-secret'.
