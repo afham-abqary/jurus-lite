@@ -1,6 +1,6 @@
 module github.com/afham-abqary/jurus-lite/api
 
-go 1.26.9
+go 1.27.5
 
 require (
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.1
