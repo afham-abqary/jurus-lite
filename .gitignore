@@ -47,3 +47,9 @@ HANDOFF_PROMPT.md
 # Markdown notes stay local; only the README is published
 *.md
 !README.md
+
+# Local evidence; do not publish
+evidence/
+
+# Generated Go coverage report
+api/coverage

@@ -2,7 +2,17 @@
 version: 2
 updates:
   - package-ecosystem: "terraform"
-    directory: "/bootstrap"
+    directories: ["/bootstrap", "/app"]
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "gomod"
+    directory: "/api"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "docker"
+    directory: "/api"
     schedule:
       interval: "weekly"
 
@@ -10,4 +20,3 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-# End of section
