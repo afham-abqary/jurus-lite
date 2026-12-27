@@ -110,7 +110,7 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -in tfplan.enc -out app/tfplan -pass env:PLAN_PASSPHRASE
           terraform -chdir=app init -input=false -backend-config="storage_account_name=$STATE_ACCOUNT"
           terraform -chdir=app apply -input=false -no-color tfplan
-      - uses: Azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+      - uses: Azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID_APPLY }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
